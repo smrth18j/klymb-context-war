@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Context War — Klymb Agent</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 780px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    h1 {
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: #94a3b8;
+      margin-top: 0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 320px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    pre {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      min-height: 60px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      color: #86efac;
+    }
+
+    .error {
+      color: #fca5a5;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Context War</h1>
+
+  <p class="sub">
+    Campus placement eligibility verifier ·
+    <code>POST /api/context-war</code>
+  </p>
+
+  <div class="actions">
+    <button class="secondary" id="load-btn" type="button">
+      Load Demo Case
+    </button>
+
+    <button class="primary" id="run-btn" type="button">
+      Evaluate Case
+    </button>
+  </div>
+
+  <label for="payload">Case JSON</label>
+
+  <textarea
+    id="payload"
+    placeholder="Paste JSON request body here..."
+    spellcheck="false"
+  ></textarea>
+
+  <h2>Response</h2>
+
+  <pre id="output" aria-live="polite">Ready to evaluate.</pre>
+
+  <script>
+    const DEMO = {
+      case_id: "demo-nexa-asha",
+      question: "Does Asha qualify for the Nexa campus placement drive?",
+      documents: [
+        {
+          id: "D1",
+          text: "FINAL policy: Nexa requires a CGPA of at least 7.0 and zero active backlogs."
+        },
+        {
+          id: "D2",
+          text: "DRAFT policy: Nexa requires a CGPA of at least 7.5."
+        },
+        {
+          id: "D3",
+          text: "Official transcript: Asha has a CGPA of 7.2."
+        },
+        {
+          id: "D4",
+          text: "Placement newsletter: Nexa interviews are scheduled next Friday."
+        },
+        {
+          id: "D5",
+          text: "Official registrar record: Asha has zero active backlogs."
+        }
+      ]
+    };
+
+    const payload = document.getElementById("payload");
+    const output = document.getElementById("output");
+    const runBtn = document.getElementById("run-btn");
+    const loadBtn = document.getElementById("load-btn");
+
+    function loadDemo() {
+      payload.value = JSON.stringify(DEMO, null, 2);
+      output.className = "";
+      output.textContent = "Demo loaded. Select Evaluate Case.";
+    }
+
+    async function runTest() {
+      output.className = "";
+      output.textContent = "Evaluating...";
+      runBtn.disabled = true;
+      loadBtn.disabled = true;
+      runBtn.textContent = "Evaluating...";
+
+      try {
+        const body = JSON.parse(payload.value);
+
+        const response = await fetch("/api/context-war", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            `HTTP ${response.status}\n` +
+            JSON.stringify(data, null, 2)
+          );
+        }
+
+        output.className = "success";
+        output.textContent = JSON.stringify(data, null, 2);
+
+      } catch (error) {
+        output.className = "error";
+        output.textContent = "Error: " + error.message;
+
+      } finally {
+        runBtn.disabled = false;
+        loadBtn.disabled = false;
+        runBtn.textContent = "Evaluate Case";
+      }
+    }
+
+    loadBtn.addEventListener("click", loadDemo);
+    runBtn.addEventListener("click", runTest);
+
+    loadDemo();
+  </script>
+</body>
+</html>

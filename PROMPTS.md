@@ -14,3 +14,40 @@
 - **Evidence Rules:** Require 1–5 distinct IDs present in the supplied documents. Return HTTP 503 if both providers fail.
 - **Testing Plan:** Verify the Nexa/Asha demo returns `eligible` with `["D1", "D3", "D5"]`. Test duplicate IDs, unknown IDs, empty evidence, corrections, and provider fallback.
 - **Next Step:** Copy the files into the repository, run local tests, and record actual results.
+
+## Entry 3 — Evidence Citation Fix & Live Render Verification (2026-12-18)
+
+### Goal
+Ensure decisions cite the applicable final policy when available, alongside the student records that prove the result. Deploy and verify the public endpoint on Render.
+
+### Issue Found (Before Fix)
+Running `python test_cases.py` locally returned 6/6 correct decisions, but only 4/6 full PASS results because two cases omitted the policy ID `D1` from `evidence`.
+
+- `disqualifier` returned `["D4"]`, expected `["D1", "D4"]`.
+- `correction` returned `["D3", "D5"]`, expected `["D1", "D3", "D5"]`.
+
+### Prompt Update (`agent.py` → `SYSTEM_PROMPT`)
+Added explicit citation rules.
+
+> Evidence must prove both the applicable rule and the relevant student facts.
+>
+> For eligible decisions, cite the final policy and the records proving each requirement.
+>
+> For ineligible decisions, cite the final policy and the record proving one disqualifier.
+>
+> For corrected records, cite the effective correction and the applicable policy. Avoid citing superseded records unless needed to establish an unresolved conflict.
+
+### Deployment & Configuration
+- **Platform:** Render Web Service (Free tier)
+- **Live URL:** https://klymb-context-war.onrender.com
+- **Deployed Commit:** `fe45f07`
+- **Primary Model:** `gemini-3.5-flash` via Google GenAI
+- **Fallback Model:** `openai/gpt-oss-120b` via Groq
+- **Build Fix:** Replaced the Windows Conda `pip freeze` output in `requirements.txt` with six direct dependencies: `fastapi`, `uvicorn`, `google-genai`, `groq`, `python-dotenv`, and `pydantic`. Saved the file as UTF-8 to resolve the earlier UTF-16 LE encoding issue.
+
+### Verification Results (Local & Live)
+
+Command
+
+```powershell
+python test_cases.py https://klymb-context-war.onrender.com

@@ -51,3 +51,8 @@ Command
 
 ```powershell
 python test_cases.py https://klymb-context-war.onrender.com
+```
+### Groq Fallback Verification (2026-12-18)
+Temporarily overrode `GEMINI_API_KEY` in the PowerShell session with an invalid key to force failover to `openai/gpt-oss-120b` (Groq). Re-ran `python test_cases.py`:
+- **Result:** **6/6 PASS** (HTTP `200 OK`)
+- **Note:** On `conflict`, Groq returned `insufficient_info` citing `['D5', 'D6']` (without `D1`); all other cases matched Gemini's exact citations.

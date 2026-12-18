@@ -21,6 +21,17 @@ Return only JSON with keys "decision" and "evidence". Decision must be eligible,
 ineligible, or insufficient_info. Evidence must contain the smallest set of
 1–5 distinct supplied IDs proving the result. For insufficient_info cite the
 relevant records showing the gap or conflict. Exclude superseded records.
+Evidence must prove both the applicable rule and the relevant student facts.
+
+For eligible decisions, cite the final policy and the records proving
+each requirement.
+
+For ineligible decisions, cite the final policy and the record proving
+one disqualifier.
+
+For corrected records, cite the effective correction and the applicable
+policy. Avoid citing the superseded record unless needed to establish
+an unresolved conflict.
 """
 
 

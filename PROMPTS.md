@@ -56,3 +56,7 @@ python test_cases.py https://klymb-context-war.onrender.com
 Temporarily overrode `GEMINI_API_KEY` in the PowerShell session with an invalid key to force failover to `openai/gpt-oss-120b` (Groq). Re-ran `python test_cases.py`:
 - **Result:** **6/6 PASS** (HTTP `200 OK`)
 - **Note:** On `conflict`, Groq returned `insufficient_info` citing `['D5', 'D6']` (without `D1`); all other cases matched Gemini's exact citations.
+  
+ ### Expanded Edge-Case Verification (2026-12-19)
+Expanded `test_cases.py` from 6 to 16 cases (adding `correction_chain`, `conflicting_official`, `unrelated_students`, `superseded_disqualifier`, `conflicting_corrections`, `disqualifier_over_missing_info`, `disqualifier_over_conflict`, `draft_cannot_override_final`, `missing_student_record`, and `cgpa_boundary`).
+- **Result:** **16/16 PASS** against `https://klymb-context-war.onrender.com`
